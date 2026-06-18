@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>const int NORMAL = 0;
+const int SILENT = 1;
+const int OUTLIER = 2;
+
+int v1 = -1;
+int v2 = -1;
+int v3 = -1;
+
+bool got1 = false;
+bool got2 = false;
+bool got3 = false;
+
+int output = -1;
+int agreed_count = 0;
+
+int round_counter = 0;
+int fault_round = -1;
+bool fault_happened = false;
+bool correct_output = false;
+
+int mode1 = NORMAL;
+int mode2 = NORMAL;
+int mode3 = NORMAL;
+
+chan start_round;
+chan s1_send;
+chan s2_send;
+chan s3_send;
+
+void reset_round() {
+    got1 = false;
+    got2 = false;
+    got3 = false;
+    agreed_count = 0;
+    output = -1;
+    correct_output = false;
+}
+
+void decide_vote() {
+    if (got1 &amp;&amp; got2 &amp;&amp; v1 == v2) {
+        output = v1;
+        agreed_count = 2;
+        correct_output = true;
+    } else if (got1 &amp;&amp; got3 &amp;&amp; v1 == v3) {
+        output = v1;
+        agreed_count = 2;
+        correct_output = true;
+    } else if (got2 &amp;&amp; got3 &amp;&amp; v2 == v3) {
+        output = v2;
+        agreed_count = 2;
+        correct_output = true;
+    } else {
+        output = -1;
+        agreed_count = 0;
+        correct_output = false;
+    }
+}</declaration>
+	<template>
+		<name x="5" y="5">Sensor1</name>
+		<declaration>// Place local declarations here.
+</declaration>
+		<location id="id0" x="-161" y="-161">
+			<name x="-186" y="-195">Idle</name>
+		</location>
+		<location id="id1" x="246" y="-68">
+			<name x="236" y="-102">Send</name>
+		</location>
+		<location id="id2" x="-102" y="68">
+			<name x="-127" y="85">Silent</name>
+		</location>
+		<init ref="id0"/>
+		<transition id="id3">
+			<source ref="id2"/>
+			<target ref="id0"/>
+			<nail x="-153" y="-136"/>
+		</transition>
+		<transition id="id4">
+			<source ref="id0"/>
+			<target ref="id2"/>
+			<label kind="guard" x="-340" y="-8">mode1 == SILENT</label>
+			<label kind="synchronisation" x="-255" y="68">start_round?</label>
+			<nail x="-204" y="-68"/>
+			<nail x="-195" y="68"/>
+		</transition>
+		<transition id="id5">
+			<source ref="id1"/>
+			<target ref="id0"/>
+			<label kind="synchronisation" x="127" y="-25">s1_send!</label>
+			<label kind="assignment" x="-51" y="-25">got1 = true</label>
+			<nail x="246" y="0"/>
+			<nail x="-119" y="0"/>
+		</transition>
+		<transition id="id6">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="guard" x="-59" y="-161">mode1 != SILENT</label>
+			<label kind="synchronisation" x="-136" y="-187">start_round?</label>
+			<label kind="assignment" x="25" y="-136">v1 = (mode1 == OUTLIER ? 2 : 1)</label>
+		</transition>
+	</template>
+	<template>
+		<name>Sensor2</name>
+		<location id="id7" x="-102" y="68">
+			<name x="-127" y="85">Silent</name>
+		</location>
+		<location id="id8" x="-161" y="-161">
+			<name x="-186" y="-195">Idle</name>
+		</location>
+		<location id="id9" x="246" y="-68">
+			<name x="236" y="-102">Send</name>
+		</location>
+		<init ref="id8"/>
+		<transition id="id10">
+			<source ref="id7"/>
+			<target ref="id8"/>
+			<nail x="-153" y="-136"/>
+		</transition>
+		<transition id="id11">
+			<source ref="id8"/>
+			<target ref="id7"/>
+			<label kind="guard" x="-340" y="-8">mode2 == SILENT</label>
+			<label kind="synchronisation" x="-255" y="68">start_round?</label>
+			<nail x="-204" y="-68"/>
+			<nail x="-195" y="68"/>
+		</transition>
+		<transition id="id12">
+			<source ref="id9"/>
+			<target ref="id8"/>
+			<label kind="synchronisation" x="127" y="-25">s2_send!</label>
+			<label kind="assignment" x="-51" y="-25">got2 = true</label>
+			<nail x="246" y="0"/>
+			<nail x="-119" y="0"/>
+		</transition>
+		<transition id="id13">
+			<source ref="id8"/>
+			<target ref="id9"/>
+			<label kind="guard" x="-59" y="-161">mode2 != SILENT</label>
+			<label kind="synchronisation" x="-136" y="-187">start_round?</label>
+			<label kind="assignment" x="25" y="-136">v2 = (mode2 == OUTLIER ? 2 : 1)</label>
+		</transition>
+	</template>
+	<template>
+		<name>Sensor3</name>
+		<location id="id14" x="-102" y="68">
+			<name x="-127" y="85">Silent</name>
+		</location>
+		<location id="id15" x="-161" y="-161">
+			<name x="-186" y="-195">Idle</name>
+		</location>
+		<location id="id16" x="246" y="-68">
+			<name x="236" y="-102">Send</name>
+		</location>
+		<init ref="id15"/>
+		<transition id="id17">
+			<source ref="id14"/>
+			<target ref="id15"/>
+			<nail x="-153" y="-136"/>
+		</transition>
+		<transition id="id18">
+			<source ref="id15"/>
+			<target ref="id14"/>
+			<label kind="guard" x="-340" y="-8">mode3 == SILENT</label>
+			<label kind="synchronisation" x="-255" y="68">start_round?</label>
+			<label kind="assignment" x="-646" y="-51">fault_happened = true, fault_round = round_counter</label>
+			<nail x="-204" y="-68"/>
+			<nail x="-195" y="68"/>
+		</transition>
+		<transition id="id19">
+			<source ref="id16"/>
+			<target ref="id15"/>
+			<label kind="synchronisation" x="127" y="-25">s3_send!</label>
+			<label kind="assignment" x="-51" y="-25">got3 = true</label>
+			<nail x="246" y="0"/>
+			<nail x="-119" y="0"/>
+		</transition>
+		<transition id="id20">
+			<source ref="id15"/>
+			<target ref="id16"/>
+			<label kind="guard" x="-59" y="-161">mode3 != SILENT</label>
+			<label kind="synchronisation" x="-136" y="-187">start_round?</label>
+			<label kind="assignment" x="25" y="-136">v3 = (mode3 == OUTLIER ? 2 : 1)</label>
+		</transition>
+	</template>
+	<template>
+		<name>Coordinator</name>
+		<location id="id21" x="-195" y="-170">
+			<name x="-205" y="-204">StartRound</name>
+		</location>
+		<location id="id22" x="144" y="-170">
+			<name x="76" y="-195">Collect</name>
+		</location>
+		<location id="id23" x="144" y="51">
+			<name x="134" y="17">Vote</name>
+		</location>
+		<location id="id24" x="-195" y="51">
+			<name x="-205" y="17">Output</name>
+		</location>
+		<init ref="id21"/>
+		<transition id="id25">
+			<source ref="id24"/>
+			<target ref="id21"/>
+		</transition>
+		<transition id="id26">
+			<source ref="id23"/>
+			<target ref="id24"/>
+			<label kind="assignment" x="-255" y="68">decide_vote()</label>
+		</transition>
+		<transition id="id27">
+			<source ref="id22"/>
+			<target ref="id23"/>
+			<label kind="guard" x="144" y="-42">(got1 &amp;&amp; got2 &amp;&amp; v1 == v2) || (got1 &amp;&amp; got3 &amp;&amp; v1 == v3) || (got2 &amp;&amp; got3 &amp;&amp; v2 == v3)</label>
+		</transition>
+		<transition id="id28">
+			<source ref="id22"/>
+			<target ref="id22"/>
+			<label kind="synchronisation" x="162" y="-187">s3_send?</label>
+			<nail x="221" y="-170"/>
+			<nail x="221" y="-93"/>
+			<nail x="144" y="-93"/>
+			<nail x="144" y="-153"/>
+		</transition>
+		<transition id="id29">
+			<source ref="id22"/>
+			<target ref="id22"/>
+			<label kind="synchronisation" x="153" y="-127">s2_send?</label>
+			<nail x="221" y="-170"/>
+			<nail x="221" y="-127"/>
+			<nail x="144" y="-127"/>
+		</transition>
+		<transition id="id30">
+			<source ref="id22"/>
+			<target ref="id22"/>
+			<label kind="synchronisation" x="144" y="-246">s1_send?</label>
+			<nail x="221" y="-170"/>
+			<nail x="221" y="-221"/>
+			<nail x="136" y="-221"/>
+		</transition>
+		<transition id="id31">
+			<source ref="id21"/>
+			<target ref="id22"/>
+			<label kind="synchronisation" x="-169" y="-187">start_round!</label>
+			<label kind="assignment" x="-399" y="-136">round_counter = (round_counter + 1) % 3, reset_round()</label>
+		</transition>
+	</template>
+	<system>S1 = Sensor1();
+S2 = Sensor2();
+S3 = Sensor3();
+C = Coordinator();
+
+system S1, S2, S3, C;</system>
+	<queries>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-06-18 01:25:30 +0200">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>A[] (C.Output imply agreed_count &gt;= 2)</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-06-18 01:28:37 +0200">
+			</result>
+		</query>
+		<query>
+			<formula>E&lt;&gt; correct_output</formula>
+			<comment/>
+			<result outcome="failure" type="quality" timestamp="2026-06-18 01:29:02 +0200">
+				<option key="--diagnostic" value="0"/>
+			</result>
+		</query>
+		<query>
+			<formula>A[] not (fault_happened &amp;&amp; round_counter == (fault_round + 2) % 3 &amp;&amp; !correct_output)</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2026-06-18 01:33:32 +0200">
+			</result>
+		</query>
+	</queries>
+</nta>
